@@ -1,0 +1,337 @@
+---
+/**
+ * Hero background — either a static banner image or a video.
+ *
+ * TO ADD YOUR BANNER IMAGE (current mode):
+ *   Drop a file into /public and point IMAGE_SRC at it, e.g.
+ *   "/hero-banner.jpg". Wide, landscape, well-lit photos work best
+ *   since text sits on the left two-thirds over a dark scrim.
+ *   If the file is missing or fails to load, the designed gradient
+ *   underneath shows through instead — the hero never looks broken.
+ *
+ * TO SWITCH TO A BACKGROUND VIDEO INSTEAD:
+ *   Set HERO_MODE = "video" below. Drop the file(s) into /public:
+ *     public/hero.mp4    (required — widest support)
+ *     public/hero.webm   (optional — smaller, served first if present)
+ *     public/hero-poster.jpg (optional — first frame while it loads)
+ *   Keep it short (8–15s), silent, and heavily compressed: aim for
+ *   under ~4 MB or mobile visitors pay for it.
+ */
+const HERO_MODE: "image" | "video" = "image";
+
+const IMAGE_SRC = "/hero-banner-legends.png";
+// Which part of the photo stays visible when the crop gets tight
+// (e.g. on a narrow phone). "center 35%" favors the upper-middle.
+const IMAGE_FOCAL = "60% 35%";
+
+const VIDEO_MP4 = "/hero.mp4";
+const VIDEO_WEBM = "/hero.webm";
+const POSTER = "/hero-poster.jpg";
+
+const facts = [
+  { value: "24/7", label: "Member access" },
+  { value: "18", label: "Certified coaches" },
+  { value: "1st week", label: "On the house" },
+];
+---
+
+<section id="top" class="hero">
+  <div class="hero-media">
+    <img
+      id="hero-bg-image"
+      class="hero-bg-image"
+      src={IMAGE_SRC}
+      style={`--focal:${IMAGE_FOCAL}`}
+      alt=""
+      aria-hidden="true"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="hero-scrim"></div>
+    <div class="hero-grain" aria-hidden="true"></div>
+  </div>
+
+  <div class="wrap hero-inner">
+    <p class="eyebrow hero-anim" style="--d:0s">No shortcuts. No excuses.</p>
+    <h1>
+      <span class="hero-anim" style="--d:0.08s">Strength isn't given.</span>
+      <span class="hero-anim hero-line-2" style="--d:0.18s">It's built here.</span>
+    </h1>
+    <p class="hero-sub hero-anim" style="--d:0.28s">
+      Real free weights, real coaching, and a floor built for people who are
+      serious about getting stronger — not for showing up and scrolling
+      between sets.
+    </p>
+    <div class="hero-ctas hero-anim" style="--d:0.38s">
+      <a class="btn btn-primary" href="#pricing">Claim your free first week</a>
+      <a class="btn btn-ghost" href="#board">See today's board</a>
+    </div>
+
+    <ul class="hero-facts hero-anim" style="--d:0.5s">
+      {facts.map((f) => (
+        <li>
+          <span class="fact-value">{f.value}</span>
+          <span class="fact-label">{f.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- Video disabled: no toggle rendered when using image-only hero -->
+
+  <a class="scroll-cue" href="#board" aria-label="Scroll to today's board">
+    <span></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 74vh;
+    padding-top: 68px;
+    padding-bottom: 84px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* The designed fallback: this is what shows when there is no
+       video file yet, and behind a video that hasn't loaded. */
+    background:
+      radial-gradient(80% 60% at 75% 15%, rgba(var(--yellow-rgb), 0.16), transparent 60%),
+      radial-gradient(60% 70% at 10% 90%, rgba(var(--yellow-rgb), 0.07), transparent 65%),
+      linear-gradient(160deg, #191919 0%, #101010 45%, #0b0b0b 100%);
+  }
+
+  .hero-video,
+  .hero-bg-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+
+  .hero-bg-image {
+    object-position: var(--focal, center);
+  }
+
+  /* only revealed once the browser confirms the media actually loaded —
+     keeps a missing/404 file from showing a blank rectangle */
+  .hero-video.is-ready,
+  .hero-bg-image.is-ready {
+    opacity: 1;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(16, 16, 16, 0.8) 0%, rgba(16, 16, 16, 0.6) 45%, rgba(16, 16, 16, 0.35) 100%),
+      linear-gradient(0deg, var(--ink) 2%, rgba(16, 16, 16, 0) 45%);
+  }
+
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+    background-image: repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+  }
+
+  .hero-inner {
+    position: relative;
+    width: 100%;
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  .hero-line-2 {
+    color: var(--yellow);
+  }
+
+  .hero-sub {
+    margin-top: 22px;
+    font-size: var(--text-lg); /* was 1.05rem */
+    color: #cfccc4;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 14px;
+    margin-top: 34px;
+    flex-wrap: wrap;
+  }
+
+  .hero-facts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 44px;
+    margin: 52px 0 0;
+    padding: 26px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    max-width: 620px;
+  }
+
+  .fact-value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl); /* was 1.5rem */
+    color: #ffffff;
+    line-height: 1;
+  }
+
+  .fact-label {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--ui-md); /* was 0.72rem */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+
+  /* entrance animation, staggered by the inline --d on each element */
+  .hero-anim {
+    animation: rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+  }
+
+  .video-toggle {
+    position: absolute;
+    right: 24px;
+    bottom: 28px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px;
+    background: rgba(16, 16, 16, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: var(--ui-sm); /* was 0.7rem */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  /* `display: flex` above beats the UA rule for [hidden], so restate it */
+  .video-toggle[hidden] {
+    display: none;
+  }
+
+  .video-toggle:hover {
+    border-color: var(--yellow);
+    background: rgba(16, 16, 16, 0.85);
+  }
+
+  /* two bars = pause; swaps to a triangle when paused */
+  .video-toggle-icon {
+    width: 9px;
+    height: 11px;
+    border-left: 3px solid var(--yellow);
+    border-right: 3px solid var(--yellow);
+  }
+
+  .video-toggle[aria-pressed="true"] .video-toggle-icon {
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-left: 10px solid var(--yellow);
+    border-right: 0;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    display: flex;
+    justify-content: center;
+    padding-top: 7px;
+  }
+
+  .scroll-cue span {
+    width: 3px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--yellow);
+    animation: cue 1.9s ease-in-out infinite;
+  }
+
+  @keyframes cue {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(11px); opacity: 0.25; }
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      min-height: 68vh;
+      padding-bottom: 64px;
+    }
+
+    .hero-scrim {
+      background:
+        linear-gradient(180deg, rgba(16, 16, 16, 0.35) 0%, rgba(16, 16, 16, 0.55) 60%, var(--ink) 100%);
+    }
+
+    .hero-facts {
+      gap: 14px 28px;
+      margin-top: 40px;
+    }
+
+    .scroll-cue {
+      display: none;
+    }
+
+    .video-toggle {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+</style>
+
+<script>
+  // Banner image: fade in once it has actually loaded; leave it out
+  // (gradient shows through) if the file is missing or 404s.
+  const bgImage = document.getElementById("hero-bg-image") as HTMLImageElement | null;
+  if (bgImage) {
+    const reveal = () => bgImage.classList.add("is-ready");
+    if (bgImage.complete && bgImage.naturalWidth > 0) {
+      reveal();
+    } else {
+      bgImage.addEventListener("load", reveal);
+    }
+    bgImage.addEventListener("error", () => bgImage.classList.remove("is-ready"));
+  }
+    // Video handling removed — hero operates in image-only mode
+</script>

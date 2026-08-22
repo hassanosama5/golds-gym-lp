@@ -1,0 +1,117 @@
+---
+// Customize: the `menu` array — item, note, and price.
+const menu = [
+  {
+    item: "Post-lift protein shake",
+    note: "Oat milk, banana, peanut butter, whey",
+    price: "120",
+  },
+  {
+    item: "Green recovery press",
+    note: "Spinach, cucumber, apple, ginger",
+    price: "95",
+  },
+  {
+    item: "Iron oat bowl",
+    note: "Steel-cut oats, dates, tahini, cacao nib",
+    price: "85",
+  },
+];
+---
+
+<section id="fuel" class="fuel section-light">
+  <div class="wrap fuel-inner">
+    <div data-reveal>
+      <p class="eyebrow">The fuel bar</p>
+      <h2>Same floor.<br />Different pace.</h2>
+      <p class="fuel-copy">
+        Walk off the floor and straight up to the counter. The bar runs
+        on the same clock as the gym, so drinks are ready when your
+        session ends — not fifteen minutes after.
+      </p>
+      <a class="btn btn-primary" href="#visit">See the full menu</a>
+    </div>
+
+    <ul class="menu" data-reveal style="transition-delay:120ms">
+      {menu.map((m) => (
+        <li class="menu-row">
+          <div>
+            <span class="menu-item">{m.item}</span>
+            <span class="menu-note">{m.note}</span>
+          </div>
+          <span class="menu-price">{m.price}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .fuel {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .fuel h2 {
+    color: var(--ink);
+  }
+
+  .fuel-copy {
+    margin-top: 20px;
+  }
+
+  .fuel .btn-primary {
+    margin-top: 30px;
+  }
+
+  .fuel-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  .menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #e3e1da;
+  }
+
+  .menu-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 20px 0;
+    border-bottom: 1px solid #e3e1da;
+  }
+
+  .menu-item {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-xl); /* was 1.15rem */
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .menu-note {
+    display: block;
+    font-size: var(--ui-2xl); /* was 0.85rem */
+    color: var(--paper-muted);
+    margin-top: 4px;
+  }
+
+  .menu-price {
+    font-family: var(--font-mono);
+    color: var(--yellow-deep);
+    flex-shrink: 0;
+    margin-left: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .fuel-inner {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+{
+  "name": "gym-cafe-landing-template",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/work-sans": "^5.3.0",
+    "astro": "^4.16.0"
+  }
+}

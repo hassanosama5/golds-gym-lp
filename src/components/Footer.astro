@@ -1,0 +1,213 @@
+---
+import Logo from "./Logo.astro";
+import { site, hoursSummary } from "../data/site";
+// Business details live in src/data/site.ts — edit them once there.
+---
+
+<section id="visit" class="visit">
+  <div class="wrap visit-inner">
+    <div data-reveal>
+      <p class="eyebrow">Visit</p>
+      <h2>First week is on us.</h2>
+      <p class="visit-copy">
+        Bring shoes and water. We'll sort the rest — plates, a lock,
+        and a coach walking you through your first session.
+      </p>
+      <a class="btn btn-primary" href={site.bookingUrl}>
+        Claim your free first week
+      </a>
+    </div>
+
+    <dl class="details" data-reveal style="transition-delay:120ms">
+      <div>
+        <dt>Address</dt>
+        <dd>{site.address}</dd>
+      </div>
+      <div>
+        <dt>Hours</dt>
+        <dd>{hoursSummary.map((h, i) => <>{i > 0 && <br />}{h}</>)}</dd>
+      </div>
+      <div>
+        <dt>Contact</dt>
+        <dd>
+          <a href={`mailto:${site.email}`}>{site.email}</a><br />
+          <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="#top" class="footer-mark" aria-label={`${site.name} — back to top`}>
+      <Logo size={26} />
+    </a>
+
+    <span class="footer-legal">
+      © {new Date().getFullYear()} · Concept design, not affiliated with {site.name}
+    </span>
+
+    <nav aria-label="Social">
+      {site.social.map((s) => <a href={s.href}>{s.label}</a>)}
+    </nav>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top" hidden>
+  <span aria-hidden="true">↑</span>
+</button>
+
+<style>
+  .visit-inner {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 56px;
+  }
+
+  .visit-copy {
+    margin-top: 20px;
+  }
+
+  .visit .btn-primary {
+    margin-top: 30px;
+  }
+
+  .details {
+    margin: 0;
+    display: grid;
+    gap: 22px;
+    align-content: start;
+  }
+
+  .details dt {
+    font-family: var(--font-mono);
+    font-size: var(--ui-lg); /* was 0.75rem */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--yellow);
+  }
+
+  .details dd {
+    margin: 6px 0 0;
+    color: #ffffff;
+  }
+
+  .details a {
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.15s ease;
+  }
+
+  .details a:hover {
+    border-bottom-color: var(--yellow);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 26px 0;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: var(--ui-xl); /* was 0.78rem */
+    color: var(--steel);
+  }
+
+  .footer-mark {
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  .footer-legal {
+    flex: 1;
+    text-align: center;
+    min-width: 240px;
+  }
+
+  .footer-inner nav {
+    display: flex;
+    gap: 18px;
+  }
+
+  .footer-inner nav a {
+    text-decoration: none;
+    color: var(--steel);
+  }
+
+  .footer-inner nav a:hover {
+    color: #ffffff;
+  }
+
+  .to-top {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 30;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line-2);
+    background: rgba(28, 28, 28, 0.9);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: var(--text-lg); /* was 1.05rem */
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.15s ease;
+  }
+
+  .to-top.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  .to-top:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  @media (max-width: 860px) {
+    .visit-inner {
+      grid-template-columns: 1fr;
+    }
+    .footer-legal {
+      text-align: left;
+    }
+    .to-top {
+      right: 14px;
+      bottom: 14px;
+    }
+  }
+</style>
+
+<script>
+  const toTop = document.getElementById("to-top");
+
+  if (toTop) {
+    toTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    const sync = () => {
+      const show = window.scrollY > window.innerHeight;
+      // `hidden` keeps it out of the tab order until it's usable
+      if (show) toTop.hidden = false;
+      toTop.classList.toggle("is-shown", show);
+      if (!show) {
+        setTimeout(() => {
+          if (!toTop.classList.contains("is-shown")) toTop.hidden = true;
+        }, 260);
+      }
+    };
+
+    window.addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+</script>

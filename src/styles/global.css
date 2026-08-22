@@ -1,0 +1,277 @@
+:root {
+  --ink: #101010; /* primary dark surface */
+  --ink-2: #201f23; /* card / raised surface on dark */
+  --ink-3: #17171a; /* alternate dark band */
+  --paper: #ffffff; /* light section background */
+  --yellow: #f9e603; /* brand accent — bright, for dark backgrounds & buttons */
+  --yellow-deep: #d1c000; /* darker accent — for text/focus on white backgrounds (contrast) */
+  /* same color as --yellow, as an R, G, B triplet — rgba() can't take
+     a hex custom property directly, so every translucent fill/glow/
+     shadow that needs the brand color at partial opacity reads this
+     instead of a hardcoded rgba(r, g, b, …). Keep it in sync with
+     --yellow by hand if you change that hex value. */
+  --yellow-rgb: 249, 230, 3;
+  --steel: #9a968d; /* muted secondary text on dark */
+  --paper-muted: #6b6b66; /* muted secondary text on paper */
+
+  --line: #2a2a2a; /* hairline on dark */
+  --line-2: #333335; /* hairline on raised dark */
+  --line-light: #e3e1da; /* hairline on paper */
+
+  --font-display: "Latin Wide", "Anton", sans-serif;
+  --font-body: "Work Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --max: 1120px;
+
+  /* ---------------------------------------------------------------
+     Font-size scale — the one place to change text sizes.
+     Every font-size in every component points at one of these
+     (search "font-size: var(" to see them all). Change a value
+     here and it updates everywhere that token is used.
+
+     Two tracks:
+       --ui-*   small mono/label text — buttons, badges, eyebrows,
+                nav links, table headers. Usually UPPERCASE + tracked.
+       --text-* body and display text — headings, paragraphs, the
+                big numbers (stats, prices, the 1RM readout).
+     --------------------------------------------------------------- */
+  --ui-xs: 0.7rem;
+  --ui-sm: 0.74rem;
+  --ui-md: 0.72rem;
+  --ui-lg: 0.76rem;
+  --ui-xl: 0.8rem;
+  --ui-2xl: 0.86rem;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.94rem;
+  --text-base: 1rem;
+  --text-lg: 1.05rem;
+  --text-xl: 1.15rem;
+  --text-2xl: 1.45rem;
+  --text-3xl: 1.65rem;
+  --text-4xl: 3.3rem;
+  --text-5xl: 4.4rem;
+
+  /* fluid: shrink toward the viewport on small screens instead of
+     wrapping awkwardly. clamp(floor, viewport-scaled, ceiling) */
+  --text-h1: clamp(2rem, 5.8vw, 4rem);
+  --text-h2: clamp(1.4rem, 3.3vw, 2rem);
+  --text-stat: clamp(1.15rem, 2.6vw, 2.1rem);
+  --text-display: clamp(3rem, 7vw, 4.4rem);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* To use the Latin Wide display font, add the font file(s) to /public/fonts
+   and uncomment the @font-face block below. If the font is installed locally,
+   the browser will use it automatically once the font family is available. */
+
+@font-face {
+  font-family: "Latin Wide";
+  src: url("/fonts/LatinWide.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  background: var(--ink);
+  color: #ffffff;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin: 0 0 14px;
+}
+
+.section-light .eyebrow {
+  color: var(--yellow-deep);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.98;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-h1);
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+p {
+  color: var(--steel);
+  max-width: 54ch;
+}
+
+.section-light p {
+  color: var(--paper-muted);
+}
+
+/* focus visibility, kept intentionally strong */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.section-light :is(a, button, input, select):focus-visible {
+  outline-color: var(--yellow-deep);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--ui-2xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 14px 24px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.btn-primary:hover {
+  /* a lighter tint of --yellow, not a hardcoded shade of the old
+     color — this stays correct if --yellow ever changes again */
+  background: color-mix(in srgb, var(--yellow) 82%, white);
+  box-shadow: 0 10px 30px -12px rgba(var(--yellow-rgb), 0.7);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #ffffff;
+  border-color: var(--steel);
+}
+
+.btn-ghost:hover {
+  border-color: #ffffff;
+}
+
+.section-light .btn-ghost {
+  color: var(--ink);
+  border-color: #cfcfc9;
+}
+
+.section-light .btn-ghost:hover {
+  border-color: var(--ink);
+}
+
+section {
+  padding: 96px 0;
+}
+
+@media (max-width: 640px) {
+  section {
+    padding: 64px 0;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Scroll reveal
+   Add `data-reveal` to any element. The observer in index.astro
+   adds `.is-visible` once it enters the viewport. Elements stay
+   visible if JS never runs (see the :not(.js) guard below).
+   --------------------------------------------------------------- */
+
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Shared "rule" heading accent used by the newer sections */
+.section-head {
+  max-width: 62ch;
+}
+
+.section-head h2 + p {
+  margin-top: 18px;
+}

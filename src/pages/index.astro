@@ -1,0 +1,180 @@
+---
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Stats from "../components/Stats.astro";
+import Programs from "../components/Programs.astro";
+import ScheduleBoard from "../components/ScheduleBoard.astro";
+import Trainers from "../components/Trainers.astro";
+import Pricing from "../components/Pricing.astro";
+import Testimonials from "../components/Testimonials.astro";
+import FuelBar from "../components/FuelBar.astro";
+import Footer from "../components/Footer.astro";
+import { site, hours } from "../data/site";
+import "@fontsource/anton";
+import "@fontsource/work-sans/400.css";
+import "@fontsource/work-sans/500.css";
+import "@fontsource/work-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/global.css";
+
+const title = `${site.name} — Strength studio + fuel bar (concept)`;
+const description =
+  "A concept landing page redesign for a strength-focused gym — free weights, real coaching, and a fuel bar on site. Not an official Gold's Gym site.";
+
+const dayNames = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+// schema.org markup so the hours/address show up correctly in search
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ExerciseGym",
+  name: site.name,
+  description,
+  email: site.email,
+  telephone: site.phone,
+  address: site.address,
+  openingHoursSpecification: hours
+    .map((h, i) =>
+      h
+        ? {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: dayNames[i],
+            opens: h.open,
+            closes: h.close,
+          }
+        : null
+    )
+    .filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101010" />
+    <link rel="icon" href="/Gold's_Gym_Logo.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/* Runs before paint so reveal elements never flash in unstyled */}
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#top">Skip to content</a>
+    <Nav />
+    <main>
+      <Hero />
+      <Stats />
+      <Programs />
+      <ScheduleBoard />
+      <Trainers />
+      <Pricing />
+      <Testimonials />
+      <FuelBar />
+      <Footer />
+    </main>
+
+    <style>
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        background: var(--yellow);
+        color: var(--ink);
+        padding: 12px 18px;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+
+      .skip-link:focus {
+        left: 12px;
+        top: 12px;
+      }
+    </style>
+
+    <script>
+      // One observer for every [data-reveal] on the page. Elements
+      // stay revealed once shown so scrolling back up isn't jumpy.
+      const items = document.querySelectorAll("[data-reveal]");
+
+      if (!("IntersectionObserver" in window)) {
+        items.forEach((el) => el.classList.add("is-visible"));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            });
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+        );
+
+        items.forEach((el) => io.observe(el));
+      }
+    </script>
+
+    <script>
+      // Every same-page "#section" link on the site (nav, hero CTAs,
+      // footer, program cards) routes through this one handler.
+      // Two things the browser's own CSS `scroll-behavior: smooth`
+      // doesn't reliably give us:
+      //   1. It sometimes just doesn't fire on anchor-link clicks —
+      //      the URL hash updates but the page never scrolls.
+      //   2. Even when it works, it aligns the target's top edge to
+      //      the very top of the viewport — right under the sticky
+      //      nav, so the section heading ends up hidden behind it.
+      // Doing it ourselves fixes both at once.
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      document.addEventListener("click", (e) => {
+        const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+        if (!link) return;
+
+        const id = link.getAttribute("href")?.slice(1);
+        if (!id) return;
+
+        const target = document.getElementById(id);
+        if (!target) return;
+
+        e.preventDefault();
+
+        const nav = document.getElementById("site-nav");
+        const navHeight = nav ? nav.getBoundingClientRect().height : 0;
+        const gap = 16; // a little breathing room below the nav
+        const top =
+          target.getBoundingClientRect().top + window.scrollY - navHeight - gap;
+
+        window.scrollTo({
+          top: Math.max(0, top),
+          behavior: reduced ? "instant" : "smooth",
+        });
+
+        history.pushState(null, "", `#${id}`);
+      });
+    </script>
+  </body>
+</html>

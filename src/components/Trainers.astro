@@ -1,0 +1,206 @@
+---
+/**
+ * Customize: the `coaches` array.
+ * Add real headshots by dropping files in /public and setting
+ * `photo: "/coaches/whoever.jpg"`. Without a photo the card falls
+ * back to an initials monogram, which still looks deliberate.
+ */
+const coaches = [
+  {
+    name: "Mara Okafor",
+    role: "Head of strength",
+    photo: "/coach3.png",
+    focus: ["Powerlifting", "Return to lifting"],
+    quote: "Technique first. The weight is a reward, not the plan.",
+  },
+  {
+    name: "Deniz Aydin",
+    role: "Conditioning lead",
+    photo: "/coach2.png",
+    focus: ["Engine work", "Hyrox prep"],
+    quote: "You don't need to be destroyed. You need to be consistent.",
+  },
+  {
+    name: "Rafa Lindqvist",
+    role: "Mobility & rehab",
+    photo: "/coach1.png",
+    focus: ["Shoulders", "Post-injury"],
+    quote: "Range you can't control isn't range. It's risk.",
+  },
+  {
+    name: "Junie Park",
+    role: "Beginner coach",
+    photo: "/coach4.png",
+    focus: ["First 90 days", "Habit building"],
+    quote: "Week one is about turning up. That's the whole goal.",
+  },
+];
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("");
+---
+
+<section id="coaches" class="coaches">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">The people, not the equipment</p>
+      <h2>Coaches who watch the set</h2>
+      <p>
+        Every membership includes an intake session with one of these
+        four. You keep the same coach unless you ask to switch.
+      </p>
+    </div>
+
+    <div class="coach-grid">
+      {coaches.map((c, i) => (
+        <article class="coach" data-reveal style={`transition-delay:${i * 90}ms`}>
+          <div class="coach-photo">
+            {c.photo ? (
+              <img src={c.photo} alt={`${c.name}, ${c.role}`} loading="lazy" decoding="async" />
+            ) : (
+              <span class="coach-initials" aria-hidden="true">{initials(c.name)}</span>
+            )}
+            <blockquote class="coach-quote">“{c.quote}”</blockquote>
+          </div>
+          <h3>{c.name}</h3>
+          <p class="coach-role">{c.role}</p>
+          <ul class="coach-focus">
+            {c.focus.map((f) => <li>{f}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .coaches {
+    background: var(--ink-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .coach-grid {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  .coach-photo {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(var(--yellow-rgb), 0.22), transparent 62%),
+      var(--ink-2);
+    border: 1px solid var(--line-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .coach-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    filter: grayscale(1) contrast(1.05);
+    transition: filter 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .coach:hover .coach-photo img {
+    filter: grayscale(0);
+    transform: scale(1.04);
+  }
+
+  .coach-initials {
+    font-family: var(--font-display);
+    font-size: var(--text-4xl); /* was 3.4rem */
+    color: rgba(255, 255, 255, 0.14);
+    letter-spacing: 0.04em;
+    transition: color 0.3s ease;
+  }
+
+  .coach:hover .coach-initials {
+    color: rgba(var(--yellow-rgb), 0.35);
+  }
+
+  /* quote slides up over the portrait on hover / keyboard focus */
+  .coach-quote {
+    position: absolute;
+    inset: auto 0 0 0;
+    margin: 0;
+    padding: 18px 16px;
+    background: linear-gradient(0deg, rgba(10, 10, 10, 0.96), rgba(10, 10, 10, 0.72) 70%, transparent);
+    font-size: var(--ui-2xl); /* was 0.84rem */
+    line-height: 1.45;
+    color: #ffffff;
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+
+  .coach:hover .coach-quote,
+  .coach:focus-within .coach-quote {
+    transform: none;
+    opacity: 1;
+  }
+
+  .coach h3 {
+    font-size: var(--text-xl); /* was 1.15rem */
+    margin: 16px 0 0;
+  }
+
+  .coach-role {
+    margin: 5px 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--ui-md); /* was 0.72rem */
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--yellow);
+  }
+
+  .coach-focus {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 0;
+  }
+
+  .coach-focus li {
+    font-family: var(--font-mono);
+    font-size: var(--ui-xs); /* was 0.66rem */
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--steel);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 4px 9px;
+  }
+
+  @media (max-width: 900px) {
+    .coach-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    /* no hover on touch — show the quote by default instead */
+    .coach-quote {
+      position: static;
+      transform: none;
+      opacity: 1;
+      display: none;
+    }
+  }
+
+  @media (max-width: 460px) {
+    .coach-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+</style>

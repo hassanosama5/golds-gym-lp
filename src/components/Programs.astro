@@ -1,0 +1,206 @@
+---
+// Customize: the `programs` array — name, minutes, blurb, and the
+// three bullet points that show what a session actually involves.
+const programs = [
+  {
+    name: "Strength",
+    minutes: 45,
+    level: "All levels",
+    blurb:
+      "Barbell-based compound lifts, coached in small groups so form gets watched, not just counted.",
+    points: ["Squat / bench / deadlift", "Max 8 per coach", "Loads logged each week"],
+  },
+  {
+    name: "Conditioning",
+    minutes: 30,
+    level: "Intermediate",
+    blurb:
+      "Interval work on rowers, bikes, and sleds. Built to finish you, not to be endured.",
+    points: ["Rower, bike, sled", "Heart-rate paced", "Scales to your engine"],
+  },
+  {
+    name: "Mobility",
+    minutes: 40,
+    level: "Everyone",
+    blurb:
+      "Slower, joint-focused sessions for recovery days — the class that makes the other two sustainable.",
+    points: ["Hips, shoulders, ankles", "Loaded stretching", "Best on rest days"],
+  },
+];
+---
+
+<section id="programs" class="programs">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">On the floor</p>
+      <h2>Three ways to train</h2>
+      <p>
+        Every class is capped and coached. Pick one lane or rotate all
+        three — your membership covers the lot.
+      </p>
+    </div>
+
+    <div class="programs-grid">
+      {programs.map((p, i) => (
+        <article class="program-card" data-reveal style={`transition-delay:${i * 110}ms`}>
+          <div class="program-top">
+            <span class="program-minutes">{p.minutes}′</span>
+            <span class="program-level">{p.level}</span>
+          </div>
+          <h3>{p.name}</h3>
+          <p>{p.blurb}</p>
+          <ul class="program-points">
+            {p.points.map((pt) => <li>{pt}</li>)}
+          </ul>
+          <a class="program-link" href="#pricing">
+            Join a session <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .programs-grid {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line-2);
+    border: 1px solid var(--line-2);
+  }
+
+  .program-card {
+    position: relative;
+    background: var(--ink);
+    padding: 32px 28px 30px;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s ease, transform 0.25s ease;
+    /* same fix as .stat in Stats.astro: a grid item's default
+       min-width is its content's min-content, which can force the
+       single mobile column wider than the viewport. This lets it
+       shrink to the actual track width instead. */
+    min-width: 0;
+  }
+
+  /* gold wipe that grows from the top edge on hover */
+  .program-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--yellow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .program-card:hover,
+  .program-card:focus-within {
+    background: var(--ink-2);
+  }
+
+  .program-card:hover::before,
+  .program-card:focus-within::before {
+    transform: scaleX(1);
+  }
+
+  .program-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .program-minutes {
+    font-family: var(--font-mono);
+    font-size: var(--ui-2xl); /* was 0.85rem */
+    color: var(--yellow);
+  }
+
+  .program-level {
+    font-family: var(--font-mono);
+    font-size: var(--ui-sm); /* was 0.68rem */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+
+  .program-card h3 {
+    /* was var(--text-2xl) to match Pricing's card-title scale, but
+       "CONDITIONING" doesn't fit at that size even in the 3-column
+       desktop layout — it broke mid-word ("CONDITIONI-NG"), visible
+       once actually rendered. Reverted to the size proven to fit
+       cleanly at every width. */
+    font-size: var(--text-xl);
+    margin: 16px 0 12px;
+  }
+
+  .program-card p {
+    font-size: var(--text-base); /* was 0.95rem */
+    margin: 0;
+  }
+
+  .program-points {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 9px;
+  }
+
+  .program-points li {
+    position: relative;
+    padding-left: 20px;
+    font-size: var(--ui-2xl); /* was 0.86rem */
+    color: #cfccc4;
+  }
+
+  .program-points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 8px;
+    height: 2px;
+    background: var(--yellow);
+  }
+
+  .program-link {
+    margin-top: auto;
+    padding-top: 26px;
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: var(--ui-lg); /* was 0.76rem */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
+    transition: color 0.15s ease;
+  }
+
+  .program-link span {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+
+  .program-link:hover {
+    color: var(--yellow);
+  }
+
+  .program-link:hover span {
+    transform: translateX(5px);
+  }
+
+  @media (max-width: 760px) {
+    .programs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

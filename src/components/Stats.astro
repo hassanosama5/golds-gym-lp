@@ -1,0 +1,138 @@
+---
+// Customize: the `stats` array. `value` is the number the counter
+// animates up to; `prefix`/`suffix` wrap it (e.g. "+", "kg", "%").
+const stats = [
+  { value: 2400, suffix: "+", label: "Members lifting weekly" },
+  { value: 18, suffix: "", label: "Coaches on the floor" },
+  { value: 1450, suffix: " m²", label: "Of training space" },
+  { value: 62, suffix: "", label: "Classes every week" },
+];
+---
+
+<section class="stats" aria-label="Gym at a glance">
+  <div class="wrap stats-grid">
+    {stats.map((s, i) => (
+      <div class="stat" data-reveal style={`transition-delay:${i * 90}ms`}>
+        <span class="stat-value">
+          <span class="stat-num" data-count={s.value}>0</span>
+          {s.suffix && <span class="stat-suffix">{s.suffix}</span>}
+        </span>
+        <span class="stat-label">{s.label}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .stats {
+    padding: 0;
+    background: var(--ink-2);
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line-2);
+    /* the 1px gap draws the dividers; pad on the wrap's inner edges */
+    border-left: 1px solid var(--line-2);
+    border-right: 1px solid var(--line-2);
+    padding: 0;
+  }
+
+  .stat {
+    background: var(--ink-2);
+    padding: 38px 26px;
+    text-align: center;
+    /* grid items default to min-width: auto, which lets a nowrap
+       child's full content width force the *column* wider than its
+       fair 1fr share — that pushes the whole page into horizontal
+       scroll instead of just wrapping the text. This opts back into
+       shrinking normally; overflow is handled inside the number
+       itself (see .stat-value) instead of at the page level. */
+    min-width: 0;
+  }
+
+  .stat-value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-stat);
+    line-height: 1;
+    color: var(--yellow);
+    font-variant-numeric: tabular-nums;
+    /* keep the number and its unit glued together — never let
+       "1,450 m²" break onto two lines in a narrow column */
+    white-space: nowrap;
+  }
+
+  /* unit/suffix rides smaller so long ones (" m²") don't blow out
+     the column width — same trick as the currency mark in Pricing */
+  .stat-suffix {
+    font-size: 0.55em;
+  }
+
+  .stat-label {
+    display: block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--ui-md); /* was 0.72rem */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+
+  @media (max-width: 760px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .stat {
+      padding: 28px 16px;
+    }
+  }
+</style>
+
+<script>
+  // Counts each stat up once, the first time it scrolls into view.
+  // Only the number itself is targeted — the unit/suffix is static
+  // markup now (see .stat-suffix), so it's never touched here.
+  const targets = document.querySelectorAll<HTMLElement>(".stat-num[data-count]");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const format = (n: number) => n.toLocaleString();
+
+  function run(el: HTMLElement) {
+    const end = Number(el.dataset.count || 0);
+
+    if (reduced) {
+      el.textContent = format(end);
+      return;
+    }
+
+    const duration = 1500;
+    const start = performance.now();
+
+    function frame(now: number) {
+      const t = Math.min((now - start) / duration, 1);
+      // easeOutExpo — fast off the line, settles onto the number
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      el.textContent = format(Math.round(end * eased));
+      if (t < 1) requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        run(entry.target as HTMLElement);
+        io.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.6 }
+  );
+
+  targets.forEach((el) => io.observe(el));
+</script>

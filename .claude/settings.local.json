@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm run build)",
+      "PowerShell(npm run build 2>&1)",
+      "PowerShell(node \"C:\\\\Users\\\\20101\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-20101-Downloads-golds-gym-landing-page-golds-gym-landing\\\\37693bea-df3e-4eeb-8067-a85e02b58260\\\\scratchpad\\\\tokenize.mjs\")",
+      "PowerShell(node \"C:\\\\Users\\\\20101\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-20101-Downloads-golds-gym-landing-page-golds-gym-landing\\\\37693bea-df3e-4eeb-8067-a85e02b58260\\\\scratchpad\\\\rename-gold.mjs\")",
+      "Bash(grep -oE 'fill=\"[^\"]*\"|fill:#[0-9a-fA-F]{3,6}' \"public/Gold's_Gym_Logo.svg\")",
+      "Bash(ls -la ~/.claude/skills/ 2>&1 || echo \"NO_SKILLS_DIR\")",
+      "Bash(pwd && echo \"---\" && ls \"C:/Users/20101/OneDrive/Desktop/practice/landingPages/golds-gym-landing\" 2>&1 && echo \"---downloads still there?---\" && ls \"C:/Users/20101/Downloads/golds-gym-landing-page/golds-gym-landing\" 2>&1)",
+      "Bash(npm run *)",
+      "Bash(powershell -Command \"Stop-Process -Id 25664 -Force\")"
+    ]
+  }
+}

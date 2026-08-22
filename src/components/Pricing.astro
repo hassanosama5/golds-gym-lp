@@ -1,0 +1,365 @@
+---
+import { site } from "../data/site";
+
+/**
+ * Customize: `currency` and the `plans` array.
+ * `monthly` is the rolling price; `annual` is the effective price
+ * PER MONTH when paid yearly — the toggle swaps between the two and
+ * the saving badge is worked out from the difference.
+ */
+const currency = "$";
+
+const plans = [
+  {
+    name: "Off-peak",
+    monthly: 39,
+    annual: 32,
+    tagline: "Weekdays before 16:00",
+    featured: false,
+    features: [
+      "Full floor access, off-peak",
+      "2 classes a week",
+      "Intake session included",
+      "Fuel bar discount",
+    ],
+  },
+  {
+    name: "Full access",
+    monthly: 59,
+    annual: 47,
+    tagline: "Any hour we're open",
+    featured: true,
+    features: [
+      "Unlimited floor access",
+      "Unlimited classes",
+      "Intake + 6-week review",
+      "Bring a guest monthly",
+      "Fuel bar discount",
+    ],
+  },
+  {
+    name: "Coached",
+    monthly: 129,
+    annual: 109,
+    tagline: "1:1 programming",
+    featured: false,
+    features: [
+      "Everything in Full access",
+      "Weekly 1:1 with your coach",
+      "Programming written for you",
+      "Form video reviews",
+    ],
+  },
+];
+
+const saving = (p: (typeof plans)[number]) =>
+  Math.round(((p.monthly - p.annual) / p.monthly) * 100);
+---
+
+<section id="pricing" class="pricing">
+  <div class="wrap">
+    <div class="section-head pricing-head" data-reveal>
+      <p class="eyebrow">Membership</p>
+      <h2>No contracts. Cancel anytime.</h2>
+      <p>
+        First week is free on every plan — no card taken until you
+        decide to stay.
+      </p>
+
+      <div class="billing-toggle" role="group" aria-label="Billing period">
+        <button type="button" data-billing="monthly" class="is-active" aria-pressed="true">
+          Monthly
+        </button>
+        <button type="button" data-billing="annual" aria-pressed="false">
+          Annual <span class="save-pill">save up to 20%</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="plan-grid">
+      {plans.map((p, i) => (
+        <article
+          class:list={["plan", { "is-featured": p.featured }]}
+          data-reveal
+          style={`transition-delay:${i * 100}ms`}
+        >
+          {p.featured && <span class="plan-flag">Most chosen</span>}
+          <h3>{p.name}</h3>
+          <p class="plan-tagline">{p.tagline}</p>
+
+          <p class="plan-price">
+            <span class="plan-currency">{currency}</span>
+            <span
+              class="plan-amount"
+              data-monthly={p.monthly}
+              data-annual={p.annual}
+            >{p.monthly}</span>
+            <span class="plan-period">/ month</span>
+          </p>
+          <p class="plan-billing-note" data-saving={saving(p)}>
+            Billed monthly
+          </p>
+
+          <ul class="plan-features">
+            {p.features.map((f) => (
+              <li>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M2 8.5 6 12.5 14 4" fill="none" stroke="currentColor" stroke-width="2" />
+                </svg>
+                {f}
+              </li>
+            ))}
+          </ul>
+
+          <a
+            class:list={["btn", p.featured ? "btn-primary" : "btn-ghost", "plan-cta"]}
+            href={site.bookingUrl}
+          >
+            Start free week
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing {
+    /* Coaches (above) and Pricing are both near-black tones close
+       enough in luminance to blend together with no border between
+       them (every other section boundary already has one). */
+    border-top: 1px solid var(--line);
+  }
+
+  .pricing-head {
+    max-width: 58ch;
+  }
+
+  .billing-toggle {
+    display: inline-flex;
+    margin-top: 28px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 4px;
+    background: var(--ink-2);
+  }
+
+  .billing-toggle button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 18px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--ui-lg); /* was 0.76rem */
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--steel);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .billing-toggle button.is-active {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  .save-pill {
+    font-size: var(--ui-xs); /* was 0.62rem */
+    letter-spacing: 0.04em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(var(--yellow-rgb), 0.16);
+    color: var(--yellow);
+  }
+
+  .billing-toggle button.is-active .save-pill {
+    background: rgba(16, 16, 16, 0.16);
+    color: var(--ink);
+  }
+
+  .plan-grid {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--ink-2);
+    border: 1px solid var(--line-2);
+    border-radius: 3px;
+    padding: 36px 30px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    /* same fix as .stat/.program-card/.calc-copy elsewhere on this
+       site: a grid item's default min-width is its content's
+       min-content, which can force the single mobile column wider
+       than the viewport instead of letting it shrink. */
+    min-width: 0;
+  }
+
+  .plan:hover {
+    transform: translateY(-4px);
+    border-color: #4a4a4c;
+  }
+
+  .plan.is-featured {
+    border-color: var(--yellow);
+    background: linear-gradient(180deg, rgba(var(--yellow-rgb), 0.09), transparent 45%), var(--ink-2);
+    box-shadow: 0 24px 60px -34px rgba(var(--yellow-rgb), 0.55);
+  }
+
+  .plan-flag {
+    position: absolute;
+    top: -11px;
+    left: 28px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--ui-xs); /* was 0.64rem */
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+
+  .plan h3 {
+    font-size: var(--text-2xl); /* was 1.45rem */
+  }
+
+  .plan-tagline {
+    margin: 8px 0 0;
+    font-size: var(--ui-2xl); /* was 0.86rem */
+  }
+
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    margin: 28px 0 0;
+    font-family: var(--font-display);
+    color: #ffffff;
+  }
+
+  .plan-currency {
+    font-size: var(--text-2xl); /* was 1.4rem */
+    color: var(--steel);
+  }
+
+  .plan-amount {
+    font-size: var(--text-4xl); /* was 3.2rem */
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan.is-featured .plan-amount {
+    color: var(--yellow);
+  }
+
+  .plan-period {
+    font-family: var(--font-mono);
+    font-size: var(--ui-lg); /* was 0.76rem */
+    color: var(--steel);
+    margin-left: 5px;
+  }
+
+  .plan-billing-note {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--ui-sm); /* was 0.7rem */
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+
+  .plan-features {
+    list-style: none;
+    margin: 28px 0 34px;
+    padding: 26px 0 0;
+    border-top: 1px solid var(--line-2);
+    display: grid;
+    gap: 14px;
+  }
+
+  .plan-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: var(--text-sm); /* was 0.89rem */
+    line-height: 1.45;
+    color: #cfccc4;
+  }
+
+  .plan-features svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--yellow);
+  }
+
+  .plan-cta {
+    margin-top: auto;
+    justify-content: center;
+  }
+
+  @media (max-width: 900px) {
+    .plan-grid {
+      grid-template-columns: 1fr;
+      max-width: 460px;
+    }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".billing-toggle button");
+  const amounts = document.querySelectorAll<HTMLElement>(".plan-amount");
+  const periods = document.querySelectorAll<HTMLElement>(".plan-period");
+  const notes = document.querySelectorAll<HTMLElement>(".plan-billing-note");
+
+  function setBilling(mode: "monthly" | "annual") {
+    amounts.forEach((el) => {
+      const next = mode === "annual" ? el.dataset.annual : el.dataset.monthly;
+      if (next && next !== el.textContent) {
+        el.textContent = next;
+        // retrigger the flip animation
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(-8px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      }
+    });
+
+    periods.forEach((el) => {
+      el.textContent = "/ month";
+    });
+
+    notes.forEach((el) => {
+      el.textContent =
+        mode === "annual"
+          ? `Billed yearly · save ${el.dataset.saving}%`
+          : "Billed monthly";
+    });
+
+    buttons.forEach((b) => {
+      const on = b.dataset.billing === mode;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  buttons.forEach((b) => {
+    b.addEventListener("click", () =>
+      setBilling(b.dataset.billing as "monthly" | "annual")
+    );
+  });
+</script>

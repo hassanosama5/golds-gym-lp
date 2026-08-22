@@ -1,0 +1,279 @@
+---
+// Customize: the `classes` array. Times are 24h "HH:MM".
+// The script below highlights whichever class is coming up next,
+// based on the visitor's own device clock — no backend needed.
+
+// Faded logo watermark in the background, right side. Uses a
+// monochrome-white derived copy of the real logo (public/logo-
+// watermark.svg), not the brand file directly — CSS mask-image
+// defaults to reading a source's *luminance*, and the real logo is
+// almost entirely near-black (#231f20), which luminance-masks to
+// "mostly invisible" regardless of opacity. A flat white copy makes
+// every ink pixel read as fully opaque under any masking mode.
+// If you swap the brand logo, regenerate this file from it (any
+// fill color works — only the shape/alpha matters) rather than
+// pointing this at the brand SVG directly.
+const WATERMARK_SRC = "/logo-grey.png";
+
+const classes = [
+  { time: "06:00", name: "Strength", coach: "Mara", spots: 8 },
+  { time: "07:15", name: "Conditioning", coach: "Deniz", spots: 12 },
+  { time: "09:00", name: "Mobility", coach: "Rafa", spots: 14 },
+  { time: "12:00", name: "Strength", coach: "Junie", spots: 8 },
+  { time: "17:30", name: "Conditioning", coach: "Deniz", spots: 12 },
+  { time: "18:45", name: "Strength", coach: "Mara", spots: 8 },
+];
+---
+
+<section id="board" class="board">
+  <div
+    class="board-watermark"
+    aria-hidden="true"
+    style={`--wm-src:url("${WATERMARK_SRC}")`}
+  ></div>
+  <div class="wrap">
+    <div class="board-head" data-reveal>
+      <div class="section-head">
+        <p class="eyebrow">Live — updates to your local time</p>
+        <h2>Today's board</h2>
+      </div>
+      <p class="board-countdown" id="board-countdown" hidden></p>
+    </div>
+
+    <ol class="board-strip" id="board-strip" data-reveal>
+      {classes.map((c) => (
+        <li class="board-row" data-time={c.time}>
+          <span class="board-time">{c.time}</span>
+          <span class="board-name">{c.name}</span>
+          <span class="board-coach">{c.coach}</span>
+          <span class="board-spots">{c.spots} spots</span>
+          <span class="board-status"></span>
+        </li>
+      ))}
+    </ol>
+
+    <p class="board-note">
+      Book on the door or in the app — walk-ins welcome whenever a
+      class isn't full.
+    </p>
+  </div>
+</section>
+
+<style>
+  .board {
+    position: relative;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+    background: var(--ink-2);
+    overflow: hidden;
+  }
+
+  .board-watermark {
+    position: absolute;
+    z-index: 0;
+    right: 90px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(240px, 36vw, 520px);
+    aspect-ratio: 1 / 1;
+    pointer-events: none;
+    user-select: none;
+     /* Fallback approach: use the source SVG as a background image
+       and invert it so a dark/near-black logo appears light on this
+       dark section. This avoids needing a separate white-only SVG. */
+     background-image: var(--wm-src);
+     background-repeat: no-repeat;
+     background-position: center;
+     background-size: contain;
+      filter: none;
+      opacity: 0.14;
+  }
+
+  @media (max-width: 760px) {
+    /* not enough width for it to sit clear of the board rows */
+    .board-watermark {
+      display: none;
+    }
+  }
+
+  /* ensure board content sits above the watermark */
+  .board > .wrap {
+    position: relative;
+    z-index: 1;
+  }
+
+  .board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .board-countdown {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--ui-xl); /* was 0.8rem */
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    border: 1px solid rgba(var(--yellow-rgb), 0.35);
+    background: rgba(var(--yellow-rgb), 0.08);
+    padding: 9px 15px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .board-strip {
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line-2);
+  }
+
+  .board-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 110px 100px 110px;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    font-family: var(--font-mono);
+    border-bottom: 1px solid var(--line-2);
+    color: var(--steel);
+    transition: background 0.2s ease;
+  }
+
+  .board-row:last-child {
+    border-bottom: none;
+  }
+
+  .board-row:hover {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .board-time {
+    font-size: var(--text-lg); /* was 1.05rem */
+    color: #ffffff;
+  }
+
+  .board-name {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: var(--text-sm); /* was 0.9rem */
+  }
+
+  .board-coach,
+  .board-spots {
+    font-size: var(--ui-lg); /* was 0.76rem */
+    letter-spacing: 0.04em;
+  }
+
+  .board-status {
+    justify-self: end;
+    font-size: var(--ui-md); /* was 0.72rem */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .board-row.is-next {
+    background: rgba(var(--yellow-rgb), 0.12);
+    box-shadow: inset 3px 0 0 var(--yellow);
+  }
+
+  .board-row.is-next .board-name,
+  .board-row.is-next .board-time {
+    color: #ffffff;
+  }
+
+  .board-row.is-next .board-status {
+    color: var(--yellow);
+  }
+
+  .board-row.is-done {
+    opacity: 0.4;
+  }
+
+  .board-note {
+    margin-top: 18px;
+    /* this is a sentence of body copy, not a UI label — read it at
+       paragraph size rather than the small mono/badge scale */
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 760px) {
+    .board-row {
+      grid-template-columns: 70px 1fr auto;
+      grid-template-areas: "time name status";
+      font-size: var(--ui-2xl); /* was 0.85rem */
+    }
+    .board-time { grid-area: time; }
+    .board-name { grid-area: name; }
+    .board-status { grid-area: status; }
+    .board-coach,
+    .board-spots {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Marks each class as done/next/upcoming against the visitor's
+  // own clock, and counts down to whichever one is next.
+  function paintBoard() {
+    const rows = document.querySelectorAll<HTMLLIElement>(
+      "#board-strip .board-row"
+    );
+    if (!rows.length) return;
+
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const countdown = document.getElementById("board-countdown");
+
+    let nextAssigned = false;
+    let minutesUntilNext: number | null = null;
+    let nextName = "";
+
+    rows.forEach((row) => {
+      const [h, m] = (row.dataset.time || "0:0").split(":").map(Number);
+      const rowMinutes = h * 60 + m;
+      const status = row.querySelector<HTMLSpanElement>(".board-status");
+      row.classList.remove("is-next", "is-done");
+
+      if (rowMinutes < nowMinutes) {
+        row.classList.add("is-done");
+        if (status) status.textContent = "Done";
+      } else if (!nextAssigned) {
+        row.classList.add("is-next");
+        if (status) status.textContent = "Next up";
+        nextAssigned = true;
+        minutesUntilNext = rowMinutes - nowMinutes;
+        nextName = row.querySelector(".board-name")?.textContent ?? "";
+      } else if (status) {
+        status.textContent = "";
+      }
+    });
+
+    if (!countdown) return;
+
+    if (minutesUntilNext === null) {
+      countdown.hidden = false;
+      countdown.textContent = "That's the day — back at 06:00";
+      return;
+    }
+
+    const hrs = Math.floor(minutesUntilNext / 60);
+    const mins = minutesUntilNext % 60;
+    const when =
+      minutesUntilNext === 0
+        ? "starting now"
+        : `in ${hrs ? `${hrs}h ` : ""}${mins}m`;
+
+    countdown.hidden = false;
+    countdown.textContent = `${nextName} ${when}`;
+  }
+
+  paintBoard();
+  setInterval(paintBoard, 30_000);
+</script>

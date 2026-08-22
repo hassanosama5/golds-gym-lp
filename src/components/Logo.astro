@@ -1,0 +1,82 @@
+---
+/**
+ * The single place the brand lockup is defined. Nav and Footer both
+ * use it, so swapping the logo is a one-file change.
+ *
+ * TO USE A REAL BRAND LOGO:
+ *   1. Drop the file in /public (SVG preferred, PNG/WebP fine).
+ *   2. Point `LOGO_SRC` below at it, e.g. "/golds-gym.svg".
+ *   3. If that file already contains the brand name as artwork,
+ *      set SHOW_WORDMARK to false so the text isn't duplicated.
+ *
+ * Only ship a logo you actually have the rights to use.
+ */
+const LOGO_SRC = "/Gold's_Gym_Logo.svg";
+const SHOW_WORDMARK = false;
+const BRAND = "Gold's";
+const BRAND_ACCENT = "Gym";
+
+interface Props {
+  /** px width of the mark — nav uses the default, footer passes 28 */
+  size?: number;
+  /** override the wordmark on a per-placement basis */
+  wordmark?: boolean;
+  class?: string;
+}
+
+const { size = 34, wordmark = SHOW_WORDMARK, class: className = "" } = Astro.props;
+---
+
+<span class:list={["logo", className]}>
+  <img
+    class="logo-mark"
+    src={LOGO_SRC}
+    alt=""
+    width={size}
+    height={size}
+    style={`--logo-size:${size}px`}
+    loading="eager"
+    decoding="async"
+  />
+  {wordmark && (
+    <span class="logo-word">
+      {BRAND}<em>{BRAND_ACCENT}</em>
+    </span>
+  )}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .logo-mark {
+    width: var(--logo-size, 34px);
+    height: auto;
+    /* keeps a non-square client logo from stretching the row */
+    max-height: calc(var(--logo-size, 34px) * 1.2);
+    object-fit: contain;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  a:hover .logo-mark {
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .logo-word {
+    font-family: var(--font-display);
+    font-size: calc(var(--logo-size, 34px) * 0.55);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .logo-word em {
+    color: var(--yellow);
+    font-style: normal;
+  }
+</style>
